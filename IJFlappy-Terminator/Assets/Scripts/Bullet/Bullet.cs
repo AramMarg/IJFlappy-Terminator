@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
-
 public class Bullet : MonoBehaviour
 {
     [SerializeField] private BulletMover _bulletMover;
@@ -12,25 +11,29 @@ public class Bullet : MonoBehaviour
     private void Awake()
     {
         GetComponent<Collider2D>().isTrigger = true;
+
+        GetComponent<Rigidbody2D>().gravityScale = 0;
     }
 
-    private void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (other.gameObject.TryGetComponent(out Collider2D collider))
-        {
-            Collided?.Invoke(this);
-        }
+        Collided?.Invoke(this);
     }
 
-    public void Initialize(Transform position, Vector2 direction)
+    public void SetDirection(Vector2 direction)
     {
-        transform.position = position.position;
-
         _bulletMover.SetDirection(direction);
     }
 
-    //public void SetOwner(BulletOwner bulletOwner)
-    //{
-    //    Owner = bulletOwner;
-    //}
+    public void SetSpeed(float speed)
+    {
+        _bulletMover.SetSpeed(speed);
+    }
+
+    public void ResetState()
+    {
+        transform.rotation = Quaternion.identity;
+
+        _bulletMover.SetDirection(Vector2.zero);
+    }
 }

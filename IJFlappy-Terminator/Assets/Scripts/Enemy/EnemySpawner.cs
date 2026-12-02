@@ -1,25 +1,48 @@
+using System;
 using System.Collections;
-using Random = UnityEngine.Random;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
-public class EnemySpawner : SpawnerGeneric<Enemy>
+public class EnemySpawner : AbstractSpawner<Enemy>
 {
-    [SerializeField] private Transform _birdPosition;
+    [SerializeField] private BulletSpawner _bulletSpawner;
+    [SerializeField] private Transform _birdTransform;
 
-    private float _xAxisOffsetFromBird = 25f;
+    private float _xAxisOffsetFromBird = 31f;
 
     private float _delay = 3f;
     private WaitForSeconds _wait;
 
-    private void Start()
-    {
-        _wait = new(_delay);
+    private Coroutine _spawnCoroutine;
 
-       StartCoroutine(StartPooling());
+    public event Action KilledByBullet;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        _wait = new(_delay);
+    }
+
+    private void OnEnable()
+    {
+        _spawnCoroutine = StartCoroutine(StartPooling());
+    }
+
+    private void OnDisable()
+    {
+        if (_spawnCoroutine != null)
+        {
+            StopCoroutine(_spawnCoroutine);
+
+            _spawnCoroutine = null;
+        }  
     }
 
     protected override void OnGet(Enemy enemy)
     {
+        enemy.Initialize(_bulletSpawner);
+
         enemy.transform.position = GetRandomPosition();
 
         enemy.Died += OnDied;
@@ -34,14 +57,19 @@ public class EnemySpawner : SpawnerGeneric<Enemy>
         enemy.gameObject.SetActive(false);
     }
 
-    private void OnDied(Enemy enemy)
+    private void OnDied(Enemy enemy, bool killedByBullet)
     {
+        if (killedByBullet)
+            KilledByBullet?.Invoke();
+
         Pool.Release(enemy);
     }
 
     private IEnumerator StartPooling()
     {
-        while (enabled)
+        _wait ??= new(_delay);
+
+        while (true)
         {
             Pool.Get();
 
@@ -51,10 +79,10 @@ public class EnemySpawner : SpawnerGeneric<Enemy>
 
     private Vector3 GetRandomPosition()
     {
-        float minYAxis = -9f;
+        float minYAxis = -8f;
         float maxYAxis = 9f;
 
-        return new Vector3(_birdPosition.position.x + _xAxisOffsetFromBird,
+        return new Vector3(_birdTransform.position.x + _xAxisOffsetFromBird,
             Random.Range(minYAxis, maxYAxis), 0);
     }
 }

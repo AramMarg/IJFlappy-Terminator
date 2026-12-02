@@ -1,11 +1,17 @@
 using UnityEngine;
 
-public class BulletSpawner : SpawnerGeneric<Bullet>
+public class BulletSpawner : AbstractSpawner<Bullet>
 {
-    public void Spawn(Transform shootPoint, Vector2 direction)
-    { 
-        Pool.Get().Initialize(shootPoint, direction);
-    }
+    protected override bool ShouldPrewarm() => true;
+
+    public Bullet Spawn(Transform shootPoint)
+    {
+        Bullet bullet = Pool.Get();
+
+        bullet.transform.position = shootPoint.position;
+
+        return bullet;
+    } 
 
     protected override void OnGet(Bullet bullet)
     {
@@ -17,6 +23,8 @@ public class BulletSpawner : SpawnerGeneric<Bullet>
     protected override void OnRelease(Bullet bullet)
     {
         bullet.Collided -= OnCollided;
+
+        bullet.ResetState();
 
         bullet.gameObject.SetActive(false);
     }

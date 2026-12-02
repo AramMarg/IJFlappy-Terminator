@@ -4,27 +4,43 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(SpriteRenderer))]
-
 public class BackgroundChanger : MonoBehaviour
 {
     [SerializeField] private List<Sprite> _backgrounds;
+    [SerializeField] private float _changeInterval = 10f;
 
     private SpriteRenderer _spriteRenderer;
 
     private WaitForSeconds _wait;
 
+    private Coroutine _changeCoroutine;
+
     private void Awake()
     {
-        float delay = 10f;
-
-        _wait = new(delay);
+        _wait = new(_changeInterval);
 
         _spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
-    private void Start()
+    private void OnEnable()
     {
-        StartCoroutine(ChangeBackground());
+        _wait ??= new(_changeInterval);
+
+        int minForChange = 2;
+
+        if (_backgrounds.Count >= minForChange)
+        {
+            _changeCoroutine = StartCoroutine(ChangeBackground());
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_changeCoroutine != null)
+        {
+            StopCoroutine(_changeCoroutine);
+            _changeCoroutine = null;
+        }
     }
 
     private IEnumerator ChangeBackground()
@@ -32,7 +48,7 @@ public class BackgroundChanger : MonoBehaviour
         int minRandom = 0;
         int maxRandom = _backgrounds.Count;
 
-        while (enabled)
+        while (true)
         {
             yield return _wait;
 
