@@ -71,7 +71,7 @@ public class Enemy : MonoBehaviour
     {
         yield return null;
 
-        _animator.Reset();
+        _animator.ResetState();
 
         Died?.Invoke(this, _pendingKilledByBullet);
     }

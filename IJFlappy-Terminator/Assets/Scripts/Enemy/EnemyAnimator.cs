@@ -15,8 +15,11 @@ public class EnemyAnimator : MonoBehaviour
         _spriteAnimator.SetTrigger(AnimatorData.Enemy.Die);
     }
 
-    public void Reset()
+    public void ResetState()
     {
+        _shootPointAnimator.ResetTrigger(AnimatorData.ShootPoint.ShootFire);
+        _spriteAnimator.ResetTrigger(AnimatorData.Enemy.Die);
+
         _shootPointAnimator.Rebind();
         _spriteAnimator.Rebind();
     }
